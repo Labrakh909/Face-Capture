@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma photo</title>
+</head>
+<body>
+  <h1>Prendre une photo</h1>
+  <p>Autorisez la caméra pour prendre votre photo.</p>
+
+  <video id="camera" autoplay playsinline width="320"></video>
+  <br><br>
+
+  <button id="start">Ouvrir la caméra</button>
+  <button id="take" disabled>Prendre une photo</button>
+
+  <br><br>
+  <canvas id="photo" width="320" height="240"></canvas>
+
+  <br><br>
+  <button id="download">Télécharger ma photo</button>
+  <button id="whatsapp">Partager sur WhatsApp</button>
+
+  <script>
+    const camera = document.getElementById("camera");
+    const photo = document.getElementById("photo");
+    const start = document.getElementById("start");
+    const take = document.getElementById("take");
+    const download = document.getElementById("download");
+    const whatsapp = document.getElementById("whatsapp");
+
+    start.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true
+        });
+        camera.srcObject = stream;
+        take.disabled = false;
+      } catch (error) {
+        alert("Impossible d'ouvrir la caméra.");
+      }
+    };
+
+    take.onclick = () => {
+      photo.getContext("2d").drawImage(camera, 0, 0, 320, 240);
+    };
+
+    download.onclick = () => {
+      const link = document.createElement("a");
+      link.download = "ma-photo.png";
+      link.href = photo.toDataURL("image/png");
+      link.click();
+    };
+
+    whatsapp.onclick = async () => {
+  try {
+    const blob = await new Promise(resolve =>
+      photo.toBlob(resolve, "image/png")
+    );
+
+    if (!blob) {
+      alert("Prenez d'abord une photo.");
+      return;
+    }
+
+    const file = new File([blob], "ma-photo.png", {
+      type: "image/png"
+    });
+
+    if (navigator.canShare &&
+        navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Ma photo"
+      });
+    } else {
+      alert("Téléchargez la photo puis joignez-la dans WhatsApp.");
+    }
+  } catch (error) {
+    alert("Le partage a été annulé ou n'est pas disponible.");
+  }
+};
+  </script>
+</body>
+</html>
